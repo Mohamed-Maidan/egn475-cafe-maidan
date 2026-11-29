@@ -4,6 +4,7 @@ import sqlite3
 from decimal import Decimal, InvalidOperation
 
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
+from markupsafe import Markup
 import db
 from db import get_db
 
@@ -406,7 +407,7 @@ def menu_new():
         if not errors:
             name, category, price_cents = values
             connection = get_db()
-            connection.execute(
+            result = connection.execute(
                 "INSERT INTO menu_items "
                 "(name, category, price_cents, available, description, supports_milk) "
                 "VALUES (?, ?, ?, ?, ?, ?)",
@@ -416,6 +417,16 @@ def menu_new():
                  int(request.form.get("supports_milk") == "1")),
             )
             connection.commit()
+            flash(
+                Markup(
+                    'Saved {} — ${:.2f}. <a href="{}">View item</a>'
+                ).format(
+                    name,
+                    price_cents / 100,
+                    url_for("item_detail", item_id=result.lastrowid),
+                ),
+                "success",
+            )
             return redirect(url_for("menu"))
     return render_template(
         "menu_new.html", errors=errors, item=None
