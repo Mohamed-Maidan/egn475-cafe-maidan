@@ -6,42 +6,45 @@
   <h1>Menu</h1>
   <p>Choose a café favorite for pickup. Prices shown in USD.</p>
 
-  <nav aria-label="Categories">
+  {% set categories = [('coffee', 'Coffee'), ('bakery', 'Bakery'), ('snacks', 'Snacks')] %}
+  <nav aria-label="Menu category filters">
     <ul>
-      <li><a href="{{ url_for('menu', _anchor='coffee') }}">Coffee</a></li>
-      <li><a href="{{ url_for('menu', _anchor='bakery') }}">Bakery</a></li>
-      <li><a href="{{ url_for('menu', _anchor='snacks') }}">Snacks</a></li>
+      <li><a href="{{ url_for('menu', category='all') }}" role="button" {% if selected_category == 'all' %}aria-current="page"{% else %}class="secondary"{% endif %}>All</a></li>
+      {% for category_id, category_name in categories %}
+        <li><a href="{{ url_for('menu', category=category_id) }}" role="button" {% if selected_category == category_id %}aria-current="page"{% else %}class="secondary"{% endif %}>{{ category_name }}</a></li>
+      {% endfor %}
     </ul>
   </nav>
 
   {% if items %}
-    {% set categories = [('coffee', 'Coffee'), ('bakery', 'Bakery'), ('snacks', 'Snacks')] %}
     {% for category_id, category_name in categories %}
-      <section id="{{ category_id }}">
-        <h2>{{ category_name }}</h2>
-        {% for item in items if item.category == category_id %}
-          <article>
-            <h3>{{ item.name }} — ${{ "%.2f"|format(item.price_cents / 100) }}</h3>
-            <p>{{ item.description }}</p>
-            <p><a href="{{ url_for('item_detail', item_id=item.id) }}">View details</a></p>
-            {% if not item.available %}
-              <span>Sold out — unavailable</span>
-            {% else %}
-              {% if item.supports_milk %}
-                <label for="milk">Milk type</label>
-                <select id="milk" aria-label="Milk type preview">
-                  <option>Whole milk</option>
-                  <option>Oat milk</option>
-                </select>
-                <label for="qty">Quantity</label>
-                <input id="qty" type="number" min="1" value="2" aria-describedby="qty-help">
-                <small id="qty-help">Quantity must be at least 1.</small>
+      {% if selected_category == 'all' or selected_category == category_id %}
+        <section id="{{ category_id }}">
+          <h2>{{ category_name }}</h2>
+          {% for item in items if item.category == category_id %}
+            <article>
+              <h3>{{ item.name }} — ${{ "%.2f"|format(item.price_cents / 100) }}</h3>
+              <p>{{ item.description }}</p>
+              <p><a href="{{ url_for('item_detail', item_id=item.id) }}">View details</a></p>
+              {% if not item.available %}
+                <span>Sold out — unavailable</span>
+              {% else %}
+                {% if item.supports_milk %}
+                  <label for="milk">Milk type</label>
+                  <select id="milk" aria-label="Milk type preview">
+                    <option>Whole milk</option>
+                    <option>Oat milk</option>
+                  </select>
+                  <label for="qty">Quantity</label>
+                  <input id="qty" type="number" min="1" value="2" aria-describedby="qty-help">
+                  <small id="qty-help">Quantity must be at least 1.</small>
+                {% endif %}
+                <button type="button" disabled>Add to order (preview)</button>
               {% endif %}
-              <button type="button" disabled>Add to order (preview)</button>
-            {% endif %}
-          </article>
-        {% endfor %}
-      </section>
+            </article>
+          {% endfor %}
+        </section>
+      {% endif %}
     {% endfor %}
   {% else %}
     <p>No menu items are available right now.</p>

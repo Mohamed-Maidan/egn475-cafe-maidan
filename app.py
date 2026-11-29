@@ -66,10 +66,23 @@ def home():
 
 @app.route("/menu", endpoint="menu")
 def menu():
-    items = get_db().execute(
-        "SELECT * FROM menu_items ORDER BY name"
-    ).fetchall()
-    return render_template("menu.html", items=items)
+    selected_category = request.args.get("category", "all")
+    if selected_category not in ("all", "coffee", "bakery", "snacks"):
+        selected_category = "all"
+
+    connection = get_db()
+    if selected_category == "all":
+        items = connection.execute(
+            "SELECT * FROM menu_items ORDER BY name"
+        ).fetchall()
+    else:
+        items = connection.execute(
+            "SELECT * FROM menu_items WHERE category = ? ORDER BY name",
+            (selected_category,),
+        ).fetchall()
+    return render_template(
+        "menu.html", items=items, selected_category=selected_category
+    )
 
 
 @app.route("/order/new", methods=["GET", "POST"])
