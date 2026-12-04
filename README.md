@@ -24,6 +24,17 @@ python -m pip install -r requirements.txt
 
 ## Run locally
 
+Initialize the SQLite database once before starting the app. This command resets
+the local database, seeds the menu and sample orders, and creates a staff account.
+
+```powershell
+flask --app app init-db
+```
+
+The command prints a temporary staff password. Save it for the staff login. You
+can set `STAFF_SEED_PASSWORD` in your local environment before initialization if
+you want to choose the password yourself. Do not commit a real password or key.
+
 ```powershell
 flask --app app run --debug
 ```
@@ -37,17 +48,19 @@ Open the local address printed by Flask, typically `http://127.0.0.1:5000/`.
 | `/` | Home |
 | `/menu` | Café menu |
 | `/menu/<int:item_id>` | Menu item details; unknown IDs return a custom 404 |
-| `/admin/menu` | Staff menu item list with Edit links |
-| `/admin/menu/new` | Add a menu item |
-| `/items/<int:item_id>/edit` | Edit a menu item; unknown IDs return a custom 404 |
-| `/items/<int:item_id>/delete` | Delete an unreferenced menu item or mark an ordered item unavailable |
-| `/orders/<int:order_id>/status` | Advance an order through the Kitchen Board status steps (POST only) |
-| `/order/new` | Place an order with available menu items |
-| `/order/confirmation?order_id=<id>` | Confirmation for a saved order; without an ID, shows the sample confirmation |
-| `/kitchen` | Kitchen Board |
-| `/orders` | Completed Order History |
+| `/register` | Create a customer account |
+| `/login` and `/logout` | Sign in and sign out |
+| `/admin/menu` | Staff-only menu administration |
+| `/admin/menu/new` | Staff-only add a menu item |
+| `/items/<int:item_id>/edit` | Staff-only edit a menu item |
+| `/items/<int:item_id>/delete` | Staff-only delete an unreferenced item or mark it unavailable (POST only) |
+| `/orders/<int:order_id>/status` | Staff-only update an order (POST only) |
+| `/order/new` | Logged-in user places an order |
+| `/order/confirmation?order_id=<id>` | Order owner or staff sees order confirmation |
+| `/kitchen` | Staff-only Kitchen Board |
+| `/orders` | Customer sees their own orders; staff can review all orders |
 | `/about` | About text |
 
 ## Preview limitations
 
-Menu items, placed orders, and Kitchen Board order statuses are stored in SQLite. Order quantities must be whole numbers from 1 to 20 for selected items; zero leaves an item unselected. Staff authentication is not implemented. Order history still uses sample data in `app.py`, and the Order Confirmation route without an order ID displays illustrative sample data.
+Menu items, placed orders, and Kitchen Board order statuses are stored in SQLite. Order quantities must be whole numbers from 1 to 20 for selected items; zero leaves an item unselected. Registration creates customer accounts; the database initialization command creates the staff account. The default `SECRET_KEY` is `dev` for local coursework only. Set a private environment value before deploying the app.
