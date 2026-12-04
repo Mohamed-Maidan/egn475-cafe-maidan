@@ -8,8 +8,9 @@ CREATE TABLE users (
     username TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'customer'
-        CHECK (role IN ('customer', 'kitchen', 'manager'))
+        CHECK (role IN ('customer', 'staff'))
 );
+
 CREATE TABLE menu_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL CHECK (length(trim(name)) > 0),
@@ -19,6 +20,7 @@ CREATE TABLE menu_items (
     available INTEGER NOT NULL DEFAULT 1 CHECK (available IN (0, 1)),
     supports_milk INTEGER NOT NULL DEFAULT 0 CHECK (supports_milk IN (0, 1))
 );
+
 CREATE TABLE orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER,
@@ -29,6 +31,7 @@ CREATE TABLE orders (
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+
 CREATE TABLE order_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id INTEGER NOT NULL,
@@ -38,16 +41,23 @@ CREATE TABLE order_items (
     FOREIGN KEY (menu_item_id) REFERENCES menu_items(id)
 );
 
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (1, 'Café con leche', 'Espresso with warm milk.', 'coffee', 350, 1, 1);
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (2, 'Cortadito', 'Strong Cuban espresso softened with steamed milk.', 'coffee', 275, 1, 0);
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (3, 'Guava pastelito', 'Flaky pastry filled with guava.', 'bakery', 295, 1, 0);
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (4, 'Ham croqueta', 'Crispy Cuban-style ham croquette.', 'snacks', 195, 0, 0);
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (5, 'Café Cubano', 'Rich Cuban espresso with a sweet crema.', 'coffee', 225, 1, 0);
-INSERT INTO menu_items (id, name, description, category, price_cents, available, supports_milk) VALUES (6, 'Mariquitas', 'Crispy plantain chips served as a café snack.', 'snacks', 250, 1, 0);
+INSERT INTO menu_items
+    (id, name, description, category, price_cents, available, supports_milk)
+VALUES
+    (1, 'Café con leche', 'Espresso with warm milk.', 'coffee', 350, 1, 1),
+    (2, 'Cortadito', 'Strong Cuban espresso softened with steamed milk.', 'coffee', 275, 1, 0),
+    (3, 'Guava pastelito', 'Flaky pastry filled with guava.', 'bakery', 295, 1, 0),
+    (4, 'Ham croqueta', 'Crispy Cuban-style ham croquette.', 'snacks', 195, 0, 0),
+    (5, 'Café Cubano', 'Rich Cuban espresso with a sweet crema.', 'coffee', 225, 1, 0),
+    (6, 'Mariquitas', 'Crispy plantain chips served as a café snack.', 'snacks', 250, 1, 0);
 
 INSERT INTO orders (id, customer_name, status, created_at) VALUES
     (1040, 'Carlos Perez', 'Ready', '2026-11-17 09:00:00'),
     (1041, 'Ana Lopez', 'Preparing', '2026-11-17 09:05:00'),
     (1042, 'Marta Rodriguez', 'Received', '2026-11-17 09:10:00');
+
 INSERT INTO order_items (order_id, menu_item_id, quantity) VALUES
-    (1040, 2, 1), (1041, 3, 1), (1042, 1, 2), (1042, 3, 1);
+    (1040, 2, 1),
+    (1041, 3, 1),
+    (1042, 1, 2),
+    (1042, 3, 1);
