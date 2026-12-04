@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Order History | Café Calle Ocho{% endblock %}
+{% block title %}My Orders | Café Calle Ocho{% endblock %}
 
 {% block content %}
-  <h1>Order History</h1>
-  <p>Completed pickup orders are shown separately from the active kitchen board.</p>
+  <h1>{{ 'All Orders' if g.user['role'] == 'staff' else 'My Orders' }}</h1>
+  <p>{{ 'Staff can review every order.' if g.user['role'] == 'staff' else 'Only your orders are shown here.' }}</p>
 
   {% if history %}
     <table>
       <thead>
         <tr>
           <th scope="col">Order #</th>
-          <th scope="col">Completed</th>
+          <th scope="col">Placed</th>
           <th scope="col">Items</th>
           <th scope="col">Final status</th>
         </tr>
@@ -31,5 +31,9 @@
     <p>No completed orders yet.</p>
   {% endif %}
 
-  <p><a href="{{ url_for('kitchen') }}" role="button">Back to kitchen board</a></p>
+  {% if g.user['role'] == 'staff' %}
+    <p><a href="{{ url_for('kitchen') }}" role="button">Open kitchen board</a></p>
+  {% else %}
+    <p><a href="{{ url_for('order_new') }}" role="button">Place another order</a></p>
+  {% endif %}
 {% endblock %}

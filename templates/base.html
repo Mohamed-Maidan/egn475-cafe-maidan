@@ -8,24 +8,30 @@
   </head>
   <body>
     <header class="container">
-          <nav aria-label="Main navigation">
+      <nav aria-label="Main navigation">
       <ul>
         <li><strong>Café Calle Ocho</strong></li>
       </ul>     
       <ul>
         <li><a href="{{ url_for('home') }}"{% if request.endpoint == 'home' %} aria-current="page"{% endif %}>Home</a></li>
         <li><a href="{{ url_for('menu') }}"{% if request.endpoint == 'menu' %} aria-current="page"{% endif %}>Menu</a></li>
-        <li><a href="{{ url_for('order_new') }}"{% if request.endpoint == 'order_new' %} aria-current="page"{% endif %}>Your Order</a></li>
-        <li><a href="{{ url_for('kitchen') }}"{% if request.endpoint == 'kitchen' %} aria-current="page"{% endif %}>Kitchen Board</a></li>
-        <li><a href="{{ url_for('orders') }}"{% if request.endpoint == 'orders' %} aria-current="page"{% endif %}>Order History</a></li>
+        {% if g.user %}
+          <li><a href="{{ url_for('order_new') }}"{% if request.endpoint == 'order_new' %} aria-current="page"{% endif %}>Place an order</a></li>
+          <li><a href="{{ url_for('orders') }}"{% if request.endpoint == 'orders' %} aria-current="page"{% endif %}>{{ 'All orders' if g.user['role'] == 'staff' else 'My orders' }}</a></li>
+          {% if g.user['role'] == 'staff' %}
+            <li><a href="{{ url_for('kitchen') }}"{% if request.endpoint == 'kitchen' %} aria-current="page"{% endif %}>Kitchen Board</a></li>
+            <li><a href="{{ url_for('admin_menu') }}"{% if request.endpoint == 'admin_menu' %} aria-current="page"{% endif %}>Menu admin</a></li>
+          {% endif %}
+          <li>
+            <form method="post" action="{{ url_for('logout') }}">
+              <button type="submit" class="secondary">Log out ({{ g.user['username'] }})</button>
+            </form>
+          </li>
+        {% else %}
+          <li><a href="{{ url_for('register') }}">Register</a></li>
+          <li><a href="{{ url_for('login') }}">Log in</a></li>
+        {% endif %}
       </ul>
-      </nav>
-      <nav aria-label="Staff navigation">
-        <ul>
-          <li><strong>Staff</strong></li>
-          <li><a href="{{ url_for('admin_menu') }}">Manage menu items</a></li>
-          <li><a href="{{ url_for('menu_new') }}" role="button">Add menu item</a></li>
-        </ul>
       </nav>
     </header>
     <main class="container">
@@ -36,7 +42,7 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="container">
-      <small>EGN 475 | Week 4 | SQLite prototype</small>
+      <small>EGN 475 | Week 6 | Café ordering prototype</small>
     </footer>
   </body>
 </html>
