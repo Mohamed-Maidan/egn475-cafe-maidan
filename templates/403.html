@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden | Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>403 — Staff access only</h1>
+  <p>Your account does not have permission to open this page.</p>
+  <p><a href="{{ url_for('home') }}" role="button">Return home</a></p>
+{% endblock %}

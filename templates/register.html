@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Register | Café Calle Ocho{% endblock %}
+
+{% block content %}
+  <h1>Create a customer account</h1>
+  <p>Choose a username and a password with at least 8 characters.</p>
+
+  {% if errors %}
+    <div role="alert">
+      <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" required value="{{ username }}">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+
+    <button type="submit">Create account</button>
+  </form>
+  <p>Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+{% endblock %}
