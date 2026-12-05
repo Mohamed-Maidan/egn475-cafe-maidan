@@ -5,6 +5,18 @@
 {% block content %}
   <h1>Menu</h1>
   <p>Choose a café favorite for pickup. Prices shown in USD.</p>
+  {% if not g.user %}
+    <article aria-label="Sign in to order">
+      <strong>Please log in or create an account to place an order.</strong>
+      <p>You can browse the menu without signing in.</p>
+      <div role="group">
+        <a href="{{ url_for('login', next='order') }}" role="button">Log in</a>
+        <a href="{{ url_for('register', next='order') }}" role="button" class="outline">Create account</a>
+      </div>
+    </article>
+  {% else %}
+    <p><a href="{{ url_for('order_new') }}" role="button">Place an order</a></p>
+  {% endif %}
 
   {% set categories = [('coffee', 'Coffee'), ('bakery', 'Bakery'), ('snacks', 'Snacks')] %}
   <nav aria-label="Menu category filters">
@@ -50,6 +62,10 @@
     <p>No menu items are available right now.</p>
   {% endif %}
 
-  <p><a href="{{ url_for('order_new') }}" role="button" class="contrast">View your order</a></p>
+  {% if g.user %}
+    <p><a href="{{ url_for('order_new') }}" role="button" class="contrast">View your order</a></p>
+  {% else %}
+    <p><a href="{{ url_for('login', next='order') }}" role="button">Log in to order</a></p>
+  {% endif %}
   <p><small>Menu items are stored in SQLite. Order controls remain a preview.</small></p>
 {% endblock %}

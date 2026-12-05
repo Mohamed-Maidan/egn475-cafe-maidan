@@ -53,6 +53,9 @@ def login_required(view):
     @wraps(view)
     def wrapped_view(*args, **kwargs):
         if g.user is None:
+            if request.endpoint == "order_new":
+                flash("Please log in or create an account to place an order.", "error")
+                return redirect(url_for("login", next="order"))
             return redirect(url_for("login"))
         return view(*args, **kwargs)
 
@@ -106,6 +109,8 @@ def register():
                 errors.append("That username is taken.")
             else:
                 flash("Your account was created. Please log in.", "success")
+                if request.args.get("next") == "order":
+                    return redirect(url_for("login", next="order"))
                 return redirect(url_for("login"))
 
         return render_template("register.html", errors=errors, username=username), 400
@@ -128,6 +133,9 @@ def login():
 
         session.clear()
         session["user_id"] = user["id"]
+        # Only a fixed, internal destination is accepted (no arbitrary redirects).
+        if request.args.get("next") == "order":
+            return redirect(url_for("order_new"))
         return redirect(url_for("home"))
 
     return render_template("login.html", username="")
