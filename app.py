@@ -396,16 +396,22 @@ def order_confirmation():
 @staff_required
 def kitchen():
     orders = get_db().execute(
-        "SELECT orders.id AS order_id, orders.status, orders.notes, "
+        "SELECT orders.id AS order_id, orders.status, orders.notes, orders.created_at, "
         "GROUP_CONCAT(order_items.quantity || ' × ' || menu_items.name, ', ') AS items "
         "FROM orders "
         "LEFT JOIN order_items ON order_items.order_id = orders.id "
         "LEFT JOIN menu_items ON menu_items.id = order_items.menu_item_id "
-        "GROUP BY orders.id ORDER BY orders.id"
+        "GROUP BY orders.id ORDER BY orders.created_at, orders.id"
     ).fetchall()
+    oldest_pending_id = next(
+        (order["order_id"] for order in orders
+         if order["status"] in ("Received", "Preparing")),
+        None,
+    )
     return render_template(
         "kitchen.html",
         orders=orders,
+        oldest_pending_id=oldest_pending_id,
         status_transitions=ORDER_STATUS_TRANSITIONS,
     )
 

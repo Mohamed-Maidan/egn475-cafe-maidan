@@ -5,5 +5,8 @@
 {% block content %}
   <h1>Welcome to Café Calle Ocho</h1>
   <p>Enjoy Cuban café favorites from the heart of Little Havana.</p>
+  {% if g.user and g.user['role'] == 'staff' %}
+    <p><a href="{{ url_for('kitchen') }}" role="button">Open Staff Orders</a></p>
+  {% endif %}
   <p><a href="{{ url_for('menu') }}" role="button">Explore the menu</a></p>
 {% endblock %}

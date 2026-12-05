@@ -1,50 +1,63 @@
 {% extends "base.html" %}
 
-{% block title %}Kitchen Board | Café Calle Ocho{% endblock %}
+{% block title %}Staff Orders | Café Calle Ocho{% endblock %}
 
 {% block content %}
-  <h1>Kitchen Board</h1>
-  <p>Staff view: pickup orders, ordered by ascending order number.</p>
+  <h1>Staff Orders</h1>
+  <p>Kitchen Board · Orders are listed oldest first by placement time, then order number.</p>
+  {% if oldest_pending_id is not none %}
+    <article aria-label="Oldest pending order">
+      <strong>Oldest pending order: #{{ oldest_pending_id }}</strong>
+      <p>Prepare this order first. An order must be Preparing before it can be marked Ready.</p>
+      <a href="#order-{{ oldest_pending_id }}">Go to oldest pending order</a>
+    </article>
+  {% else %}
+    <p>No orders are waiting to be prepared.</p>
+  {% endif %}
 
   {% if orders %}
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Order #</th>
-          <th scope="col">Items / notes</th>
-          <th scope="col">Status</th>
-          <th scope="col">Next step</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for order in orders %}
+    <div class="overflow-auto">
+      <table>
+        <thead>
           <tr>
-            <td>{{ order.order_id }}</td>
-            <td>
-              {{ order["items"] or "No items" }}
-              {% if order.notes %}<br><small>{{ order.notes }}</small>{% endif %}
-            </td>
-            <td><mark>{{ order.status|lower }}</mark></td>
-            <td>
-              {% set next_status = status_transitions.get(order.status) %}
-              {% if next_status %}
-                <form method="post" action="{{ url_for('update_order_status', order_id=order.order_id) }}">
-                  <button type="submit" name="status" value="{{ next_status }}" class="outline">
-                    {% if next_status == "Preparing" %}Start preparing
-                    {% elif next_status == "Ready" %}Mark ready
-                    {% elif next_status == "Picked up" %}Mark picked up
-                    {% endif %}
-                  </button>
-                </form>
-              {% endif %}
-            </td>
+            <th scope="col">Order # / placed (UTC)</th>
+            <th scope="col">Items / notes</th>
+            <th scope="col">Current status</th>
+            <th scope="col">Next action</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr id="order-{{ order.order_id }}">
+              <th scope="row">
+                #{{ order.order_id }}<br><small>{{ order.created_at }}</small>
+                {% if order.order_id == oldest_pending_id %}<br><mark>Oldest pending</mark>{% endif %}
+              </th>
+              <td>{{ order["items"] or "No items" }}
+                {% if order.notes %}<br><small>{{ order.notes }}</small>{% endif %}
+              </td>
+              <td><mark>{{ order.status }}</mark></td>
+              <td>
+                {% set next_status = status_transitions.get(order.status) %}
+                {% if next_status %}
+                  <form method="post" action="{{ url_for('update_order_status', order_id=order.order_id) }}">
+                    <button type="submit" name="status" value="{{ next_status }}"{% if next_status == 'Picked up' %} class="secondary outline"{% endif %}>
+                      {% if next_status == 'Preparing' %}Start preparing
+                      {% elif next_status == 'Ready' %}Mark as Ready
+                      {% elif next_status == 'Picked up' %}Mark picked up{% endif %}
+                    </button>
+                  </form>
+                {% else %}
+                  <small>Complete</small>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
     <p>No orders.</p>
   {% endif %}
-
-  <p><a href="{{ url_for('orders') }}" role="button" class="secondary">View picked-up history</a></p>
+  <p><a href="{{ url_for('orders') }}" role="button" class="secondary">View order history</a></p>
 {% endblock %}
