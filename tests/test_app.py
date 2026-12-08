@@ -93,3 +93,85 @@ def test_logged_in_staff_can_open_kitchen_board(client):
     assert login(client, "staff").status_code == 302
     response = client.get("/kitchen")
     assert response.status_code == 200
+
+# EDGE CASE (mine): Whitespace-only pickup names must be rejected.
+def test_blank_pickup_name_rejected(client):
+    assert login(client, "ana").status_code == 302
+
+    response = client.post(
+        "/order/new",
+        data={
+            "pickup": "   ",
+            "quantity_1": "1",
+        },
+    )
+
+    assert response.status_code == 400
+
+    # EDGE CASE (mine): An order must contain at least one item.
+def test_zero_quantity_rejected(client):
+    assert login(client, "ana").status_code == 302
+
+    response = client.post(
+        "/order/new",
+        data={
+            "pickup": "Ana Martinez",
+            "quantity_1": "0",
+        },
+    )
+
+    assert response.status_code == 400
+
+    # EDGE CASE (mine): Customers must not order sold-out items.
+def test_unavailable_item_rejected(client):
+    assert login(client, "ana").status_code == 302
+
+    response = client.post(
+        "/order/new",
+        data={
+            "pickup": "Ana Martinez",
+            "quantity_4": "1",
+        },
+    )
+
+    assert response.status_code == 400
+
+    # EDGE CASE (mine): Customers must not access staff-only pages.
+def test_customer_cannot_open_kitchen(client):
+    assert login(client, "ana").status_code == 302
+
+    response = client.get("/kitchen")
+
+    assert response.status_code == 403
+
+    # EDGE CASE (mine): An order cannot move backward in the workflow.
+def test_invalid_status_change_rejected(client, app):
+    assert login(client, "staff").status_code == 302
+
+    response = client.post(
+        "/orders/1040/status",
+        data={"status": "Received"},
+    )
+
+    assert response.status_code == 302
+
+    with app.app_context():
+        order = get_db().execute(
+            "SELECT status FROM orders WHERE id = ?",
+            (1040,),
+        ).fetchone()
+
+    assert order["status"] == "Ready"
+
+    # EDGE CASE (mine): Guests must log in before placing orders.
+def test_logged_out_order_rejected(client):
+    response = client.post(
+        "/order/new",
+        data={
+            "pickup": "Ana Martinez",
+            "quantity_1": "1",
+        },
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"] == "/login?next=order"
