@@ -92,9 +92,11 @@ def register():
 
         if not username:
             errors.append("Username is required.")
+        elif len(username) > 50:
+            errors.append("Username must not exceed 50 characters.")
+
         if len(password) < 8:
             errors.append("Password must be at least 8 characters.")
-
         if not errors:
             connection = get_db()
             try:
