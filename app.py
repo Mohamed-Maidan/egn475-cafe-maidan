@@ -268,9 +268,11 @@ def order_new():
 
         if not pickup_name.strip():
             errors.append("Pickup name is required.")
+        elif len(pickup_name.strip()) > 100:
+            errors.append("Pickup name must not exceed 100 characters.")
+
         if not selected_items and not quantity_error:
             errors.append("Select at least one menu item.")
-
         if not errors:
             connection.execute("BEGIN IMMEDIATE")
             current_items = {}
