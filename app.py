@@ -95,8 +95,11 @@ def register():
         elif len(username) > 50:
             errors.append("Username must not exceed 50 characters.")
 
-        if len(password) < 8:
-            errors.append("Password must be at least 8 characters.")
+        if not password.strip():
+            errors.append("Password cannot contain only spaces.")
+        elif len(password) < 8:
+            errors.append("Password must be at least 8 characters.")       
+            
         if not errors:
             connection = get_db()
             try:
