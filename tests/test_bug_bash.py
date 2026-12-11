@@ -1,5 +1,4 @@
 import pytest
-
 from db import get_db
 from conftest import login
 
