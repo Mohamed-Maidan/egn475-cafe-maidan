@@ -344,9 +344,11 @@ def order_confirmation():
             order_id = int(requested_order_id)
         except ValueError:
             abort(404)
+
+        if not 1 <= order_id <= 9223372036854775807:
+            abort(404)
         if g.user["role"] == "staff":
-            order = get_db().execute(
-                "SELECT id, user_id, customer_name, status, notes "
+            order = get_db().execute(                "SELECT id, user_id, customer_name, status, notes "
                 "FROM orders WHERE id = ?",
                 (order_id,),
             ).fetchone()
