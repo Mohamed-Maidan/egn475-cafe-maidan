@@ -124,3 +124,7 @@ During Week 8, ChatGPT assisted with the deployment steps, the WSGI configuratio
 - Future improvements include additional mobile and accessibility testing, clearer responsive tables, individual staff accounts and improved production security.
 - The free hosting link needs periodic renewal.
 
+
+## GitHub Copilot Review
+
+GitHub Copilot performed a final deployment review. It confirmed 22 passing tests, the correct SQLite path, role separation, six screenshots, and the v1.0 tag. I retained the working implementation and documented CSRF protection, rate limiting, and additional mobile testing as future improvements. Copilot made no source-code changes.
