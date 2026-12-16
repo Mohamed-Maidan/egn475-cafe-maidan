@@ -166,11 +166,11 @@ def menu():
     connection = get_db()
     if selected_category == "all":
         items = connection.execute(
-            "SELECT * FROM menu_items ORDER BY name"
+            "SELECT * FROM menu_items WHERE available = 1 ORDER BY name"
         ).fetchall()
     else:
         items = connection.execute(
-            "SELECT * FROM menu_items WHERE category = ? ORDER BY name",
+            "SELECT * FROM menu_items WHERE category = ? AND available = 1 ORDER BY name",
             (selected_category,),
         ).fetchall()
     return render_template(

@@ -175,3 +175,10 @@ def test_logged_out_order_rejected(client):
 
     assert response.status_code == 302
     assert response.headers["Location"] == "/login?next=order"
+
+def test_menu_hides_unavailable_items(client):
+    for url in ("/menu", "/menu?category=snacks"):
+        response = client.get(url)
+        assert response.status_code == 200
+        assert b"Ham croqueta" not in response.data
+        assert b"Mariquitas" in response.data
