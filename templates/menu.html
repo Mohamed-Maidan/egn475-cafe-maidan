@@ -41,17 +41,11 @@
               {% if not item.available %}
                 <span>Sold out — unavailable</span>
               {% else %}
-                {% if item.supports_milk %}
-                  <label for="milk">Milk type</label>
-                  <select id="milk" aria-label="Milk type preview">
-                    <option>Whole milk</option>
-                    <option>Oat milk</option>
-                  </select>
-                  <label for="qty">Quantity</label>
-                  <input id="qty" type="number" min="1" value="2" aria-describedby="qty-help">
-                  <small id="qty-help">Quantity must be at least 1.</small>
+                {% if g.user %}
+                  <a href="{{ url_for('order_new') }}" role="button">Open order form</a>
+                {% else %}
+                  <a href="{{ url_for('login', next='order') }}" role="button">Log in to order</a>
                 {% endif %}
-                <button type="button" disabled>Add to order (preview)</button>
               {% endif %}
             </article>
           {% endfor %}
@@ -63,9 +57,9 @@
   {% endif %}
 
   {% if g.user %}
-    <p><a href="{{ url_for('order_new') }}" role="button" class="contrast">View your order</a></p>
+    <p><a href="{{ url_for('order_new') }}" role="button" class="contrast">Place an order</a></p>
   {% else %}
     <p><a href="{{ url_for('login', next='order') }}" role="button">Log in to order</a></p>
   {% endif %}
-  <p><small>Menu items are stored in SQLite. Order controls remain a preview.</small></p>
+  <p><small>Select your items and quantities using the order form.</small></p>
 {% endblock %}
