@@ -5,7 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Café Calle Ocho{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
-  </head>
+  
+<style>
+@media (max-width: 767px) {
+    header nav { display: block; }
+    header nav ul { flex-wrap: wrap; margin: 0; }
+    header nav li { padding: 5px; max-width: 100%; }
+    header nav form { margin: 0; }
+    header nav button {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+    }
+}
+</style>
+
+</head>
   <body>
     <header class="container">
       <nav aria-label="Main navigation">
@@ -44,7 +59,7 @@
       {% block content %}{% endblock %}
     </main>
     <footer class="container">
-      <small>EGN 475 | Week 6 | Café ordering prototype</small>
+      <small>EGN 475 | Week 8 | Café ordering prototype</small>
     </footer>
   </body>
 </html>
